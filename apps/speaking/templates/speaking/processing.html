@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Tahlil qilinmoqda...{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto text-center py-20">
+    <div class="w-20 h-20 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-6"></div>
+    <h2 class="text-2xl font-bold text-gray-800 mb-2">AI tahlil qilyapti...</h2>
+    <p class="text-gray-500 mb-8">Bu 15–30 soniya vaqt oladi. Sahifani yopmang.</p>
+    <div class="bg-white rounded-xl border border-gray-100 p-4 text-left space-y-3">
+        <div class="flex items-center gap-3 text-sm" id="step1">
+            <div class="w-5 h-5 rounded-full bg-indigo-600 flex items-center justify-center">
+                <span class="text-white text-xs">✓</span>
+            </div>
+            <span class="text-gray-700">Fayl qabul qilindi</span>
+        </div>
+        <div class="flex items-center gap-3 text-sm" id="step2">
+            <div class="w-5 h-5 rounded-full bg-gray-200 animate-pulse" id="step2icon"></div>
+            <span class="text-gray-400">Ovoz textga aylantirilmoqda (Whisper)</span>
+        </div>
+        <div class="flex items-center gap-3 text-sm" id="step3">
+            <div class="w-5 h-5 rounded-full bg-gray-200" id="step3icon"></div>
+            <span class="text-gray-400">IELTS tahlili (GPT-4)</span>
+        </div>
+        <div class="flex items-center gap-3 text-sm" id="step4">
+            <div class="w-5 h-5 rounded-full bg-gray-200" id="step4icon"></div>
+            <span class="text-gray-400">Natija tayorlanmoqda</span>
+        </div>
+    </div>
+</div>
+
+<script>
+const sessionId = {{ session.id }};
+let step = 2;
+
+async function checkStatus() {
+    const res = await fetch(`/speaking/status/${sessionId}/`);
+    const data = await res.json();
+
+    if (step < 4) {
+        step++;
+        const icon = document.getElementById(`step${step}icon`);
+        if (icon) {
+            icon.classList.remove('bg-gray-200');
+            icon.classList.add('bg-indigo-600', 'animate-pulse');
+        }
+    }
+
+    if (data.status === 'done' && data.redirect) {
+        window.location.href = data.redirect;
+    } else if (data.status === 'failed') {
+        document.querySelector('h2').textContent = 'Xato yuz berdi';
+        document.querySelector('p').textContent = data.error || 'Qaytadan urinib ko\'ring';
+    } else {
+        setTimeout(checkStatus, 3000);
+    }
+}
+
+setTimeout(checkStatus, 3000);
+</script>
+{% endblock %}

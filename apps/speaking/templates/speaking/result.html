@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Band {{ result.band_score }} — Natija{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+
+    <!-- Band Score Hero -->
+    <div class="bg-white rounded-2xl border border-gray-100 p-8 mb-6 text-center">
+        <p class="text-sm text-gray-400 mb-2">Sizning IELTS Speaking Ball</p>
+        <div class="inline-flex items-end gap-3 mb-3">
+            <span class="text-8xl font-bold text-indigo-600">{{ result.band_score }}</span>
+            <span class="text-2xl text-gray-300 mb-4">/ 9.0</span>
+        </div>
+        <div class="inline-block bg-indigo-50 text-indigo-700 px-4 py-1 rounded-full text-sm font-medium mb-4">
+            {{ result.get_band_label }}
+        </div>
+        <!-- Sub scores -->
+        <div class="grid grid-cols-4 gap-4 mt-6 pt-6 border-t border-gray-100">
+            {% for label, score in sub_scores %}
+            <div class="text-center">
+                <div class="text-2xl font-bold text-gray-800">{{ score }}</div>
+                <div class="text-xs text-gray-400 mt-1">{{ label }}</div>
+                <div class="w-full bg-gray-100 rounded-full h-1.5 mt-2">
+                    <div class="bg-indigo-500 h-1.5 rounded-full" style="width: {% widthratio score 9 100 %}%"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Detailed Analysis -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div class="bg-white rounded-xl border border-gray-100 p-6">
+            <h3 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                <span class="w-6 h-6 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-xs">✓</span>
+                Kuchli tomonlar
+            </h3>
+            <p class="text-gray-600 text-sm leading-relaxed">{{ result.strengths }}</p>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-100 p-6">
+            <h3 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                <span class="w-6 h-6 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center text-xs">!</span>
+                Zaif tomonlar
+            </h3>
+            <p class="text-gray-600 text-sm leading-relaxed">{{ result.weaknesses }}</p>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-100 p-6">
+            <h3 class="font-semibold text-gray-800 mb-3">Grammatika tahlili</h3>
+            <p class="text-gray-600 text-sm leading-relaxed">{{ result.grammar_analysis }}</p>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-100 p-6">
+            <h3 class="font-semibold text-gray-800 mb-3">Talaffuz</h3>
+            <p class="text-gray-600 text-sm leading-relaxed">{{ result.pronunciation_feedback }}</p>
+        </div>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="bg-indigo-50 rounded-xl border border-indigo-100 p-6 mb-6">
+        <h3 class="font-semibold text-indigo-800 mb-3">Tavsiyalar</h3>
+        <p class="text-indigo-700 text-sm leading-relaxed">{{ result.recommendations }}</p>
+    </div>
+
+    <!-- Sample Answer -->
+    {% if result.sample_answer %}
+    <div class="bg-white rounded-xl border border-gray-100 p-6 mb-6">
+        <h3 class="font-semibold text-gray-800 mb-3">Band 8+ namunasi</h3>
+        <p class="text-gray-600 text-sm leading-relaxed italic">{{ result.sample_answer }}</p>
+    </div>
+    {% endif %}
+
+    <!-- Actions -->
+    <div class="flex gap-4">
+        <a href="{% url 'speaking:home' %}" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl text-center font-medium transition-colors">
+            Yana sinash
+        </a>
+        <a href="{% url 'speaking:history' %}" class="flex-1 bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 py-3 rounded-xl text-center font-medium transition-colors">
+            Barcha natijalar
+        </a>
+    </div>
+</div>
+{% endblock %}

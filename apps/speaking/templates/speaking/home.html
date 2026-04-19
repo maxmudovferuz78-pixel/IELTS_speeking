@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}IELTS Speaking Tahlili{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+
+    <!-- Hero -->
+    <div class="text-center mb-10">
+        <h1 class="text-4xl font-bold text-gray-900 mb-3">IELTS Speaking Darajangizni Aniqlang</h1>
+        <p class="text-lg text-gray-500">Sun'iy intellekt sizning nutqingizni tahlil qilib, Band 1–9 ball beradi</p>
+    </div>
+
+    <!-- Limit Warning -->
+    {% if not can_analyze %}
+    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex items-center gap-3">
+        <span class="text-amber-600 font-medium">Bugungi limitingiz tugadi ({{ usage }}/{{ limit }})</span>
+        <a href="#" class="ml-auto text-sm bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700">Pro rejaga o'tish</a>
+    </div>
+    {% else %}
+    <div class="flex items-center gap-2 mb-6 text-sm text-gray-400">
+        <span>Bugungi foydalanish:</span>
+        <div class="flex gap-1">
+            {% for i in "xxx" %}
+                <div class="w-3 h-3 rounded-full {% if forloop.counter <= usage %}bg-indigo-500{% else %}bg-gray-200{% endif %}"></div>
+            {% endfor %}
+        </div>
+        <span>{{ usage }}/{{ limit }}</span>
+    </div>
+    {% endif %}
+
+    <!-- Main Form -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+        <form method="POST" enctype="multipart/form-data" id="speakingForm">
+            {% csrf_token %}
+
+            <!-- Audio Recording -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-3">Ovozingizni yozing</label>
+                <div id="recordArea" class="border-2 border-dashed border-gray-200 rounded-xl p-8 text-center hover:border-indigo-300 transition-colors">
+                    <button type="button" id="recordBtn"
+                        class="inline-flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-full font-medium transition-colors">
+                        <span id="recordIcon">⏺</span>
+                        <span id="recordText">Yozishni boshlash</span>
+                    </button>
+                    <p id="recordStatus" class="text-sm text-gray-400 mt-3 min-h-[20px]"></p>
+                    <div id="audioPreview" class="mt-4 hidden">
+                        <audio id="audioPlayer" controls class="w-full max-w-sm mx-auto"></audio>
+                    </div>
+                    <input type="file" name="audio_file" id="audioInput" accept="audio/*" class="hidden"/>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4 my-6">
+                <hr class="flex-1 border-gray-200">
+                <span class="text-gray-400 text-sm font-medium">YOKI</span>
+                <hr class="flex-1 border-gray-200">
+            </div>
+
+            <!-- Text Input -->
+            <div class="mb-8">
+                <label class="block text-sm font-medium text-gray-700 mb-3">Matn kiriting</label>
+                <textarea name="text_input" rows="6"
+                    placeholder="Inglizcha gapirganingizni shu yerga yozing. Masalan: 'Tell me about your hometown...'"
+                    class="w-full border border-gray-200 rounded-xl p-4 text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none transition"></textarea>
+                <p class="text-xs text-gray-400 mt-1">Kamida 50 so'z yozing — aniqroq natija uchun</p>
+            </div>
+
+            <button type="submit" id="submitBtn"
+                {% if not can_analyze %}disabled{% endif %}
+                class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white py-4 rounded-xl font-semibold text-lg transition-colors flex items-center justify-center gap-2">
+                <span>Tahlil qilish</span>
+                <span>→</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Features -->
+    <div class="grid grid-cols-3 gap-4 mt-8">
+        {% for icon, title, desc in features %}
+        <div class="bg-white rounded-xl p-4 border border-gray-100 text-center">
+            <div class="text-2xl mb-2">{{ icon }}</div>
+            <div class="font-medium text-gray-800 text-sm">{{ title }}</div>
+            <div class="text-gray-400 text-xs mt-1">{{ desc }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+let mediaRecorder, chunks = [], isRecording = false;
+
+document.getElementById('recordBtn').addEventListener('click', async () => {
+    if (isRecording) {
+        mediaRecorder.stop();
+        isRecording = false;
+        document.getElementById('recordText').textContent = 'Yozishni boshlash';
+        document.getElementById('recordBtn').classList.replace('bg-gray-600', 'bg-red-500');
+        document.getElementById('recordIcon').textContent = '⏺';
+        return;
+    }
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+        chunks = [];
+        mediaRecorder.ondataavailable = e => chunks.push(e.data);
+        mediaRecorder.onstop = () => {
+            const blob = new Blob(chunks, { type: 'audio/webm' });
+            const url = URL.createObjectURL(blob);
+            document.getElementById('audioPlayer').src = url;
+            document.getElementById('audioPreview').classList.remove('hidden');
+            const file = new File([blob], 'recording.webm', { type: 'audio/webm' });
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            document.getElementById('audioInput').files = dt.files;
+            document.getElementById('recordStatus').textContent = '✓ Ovoz yozildi — yuborishga tayyor';
+            stream.getTracks().forEach(t => t.stop());
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        document.getElementById('recordText').textContent = "To'xtatish";
+        document.getElementById('recordBtn').classList.replace('bg-red-500', 'bg-gray-600');
+        document.getElementById('recordIcon').textContent = '⏹';
+        document.getElementById('recordStatus').textContent = 'Yozilmoqda...';
+    } catch (e) {
+        document.getElementById('recordStatus').textContent = 'Mikrofonga ruxsat bering!';
+    }
+});
+
+document.getElementById('speakingForm').addEventListener('submit', () => {
+    const btn = document.getElementById('submitBtn');
+    btn.innerHTML = '<svg class="animate-spin w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" class="opacity-25"/><path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="4" class="opacity-75"/></svg> Tahlil qilinmoqda...';
+    btn.disabled = true;
+});
+</script>
+{% endblock %}
