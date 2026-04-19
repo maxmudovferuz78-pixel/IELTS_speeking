@@ -22,7 +22,7 @@ class CustomUser(AbstractUser):
     REQUIRED_FIELDS = ['username']
 
     class Meta:
-        verbose_name = 'User'
+        # verbose_name = 'User'
         verbose_name_plural = 'Users'
         ordering = ['-created_at']
 
