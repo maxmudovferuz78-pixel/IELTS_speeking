@@ -168,7 +168,7 @@ THIRD_PARTY_APPS = [
 ]
 
 LOCAL_APPS = [
-    # 'apps.users',
+    'users',
     'apps.speaking',
     # 'apps.dashboard',
 ]
@@ -215,7 +215,7 @@ DATABASES = {
     }
 }
 
-# AUTH_USER_MODEL = 'users.CustomUser'
+AUTH_USER_MODEL = 'users.CustomUser'
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -272,7 +272,7 @@ DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL')
 OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
 
 # Login
-# LOGIN_URL = '/users/login/'
+LOGIN_URL = '/users/login/'
 # LOGIN_REDIRECT_URL = '/dashboard/'
 LOGOUT_REDIRECT_URL = '/'
 
@@ -280,12 +280,6 @@ import sentry_sdk
 
 # DEBUG = False
 
-SECURE_BROWSER_XSS_FILTER = True
-SECURE_CONTENT_TYPE_NOSNIFF = True
-X_FRAME_OPTIONS = 'DENY'
-SECURE_SSL_REDIRECT = True
-SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = True
 
 sentry_sdk.init(dsn=os.getenv('SENTRY_DSN'), traces_sample_rate=0.2)
 
