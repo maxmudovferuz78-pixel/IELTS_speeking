@@ -147,6 +147,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 import os
 
+DEBAG=True
 load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -169,7 +170,7 @@ THIRD_PARTY_APPS = [
 
 LOCAL_APPS = [
     'users',
-    'apps.speaking',
+    'speaking',
     # 'apps.dashboard',
 ]
 
